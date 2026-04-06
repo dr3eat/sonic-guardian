@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonic Guardian — Worship Rehearsal Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --cyan: #00e5cc;
+    --purple: #7c3aed;
+    --amber: #f59e0b;
+    --text: #f0f0f0;
+    --muted: #666;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Urbanist', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,204,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,204,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--cyan); top: -200px; left: -200px; }
+  .orb-2 { width: 500px; height: 500px; background: var(--purple); bottom: -150px; right: -150px; }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--cyan);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 16px; height: 16px; }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .hero {
+    padding-top: 160px;
+    padding-bottom: 80px;
+    text-align: center;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--cyan);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    padding: 6px 14px;
+    border: 1px solid rgba(0,229,204,0.2);
+    border-radius: 100px;
+    background: rgba(0,229,204,0.05);
+  }
+
+  .tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+    font-weight: 400;
+  }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 4rem;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cyan);
+    color: #000;
+    font-family: 'Urbanist', sans-serif;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Urbanist', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 13px 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--cyan); transform: translateY(-1px); }
+
+  /* Mock UI preview */
+  .preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .preview::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28c840; }
+
+  .preview-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .preview-content { grid-template-columns: 1fr; }
+  }
+
+  .preview-card {
+    background: #0f0f0f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .preview-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .preview-bpm {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--cyan);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .preview-bpm span {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .preview-sections {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .tag-intro { background: rgba(0,229,204,0.12); color: var(--cyan); }
+  .tag-verse { background: rgba(124,58,237,0.12); color: #a78bfa; }
+  .tag-chorus { background: rgba(245,158,11,0.12); color: var(--amber); }
+  .tag-bridge { background: rgba(239,68,68,0.12); color: #f87171; }
+  .tag-outro { background: rgba(102,102,102,0.12); color: var(--muted); }
+
+  .preview-timeline {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.75rem;
+    align-items: stretch;
+    height: 32px;
+  }
+
+  .tl-block {
+    border-radius: 4px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .tl-intro { flex: 1; background: rgba(0,229,204,0.15); color: var(--cyan); }
+  .tl-verse { flex: 2; background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .tl-chorus { flex: 2; background: rgba(245,158,11,0.15); color: var(--amber); }
+  .tl-bridge { flex: 1.5; background: rgba(239,68,68,0.15); color: #f87171; }
+  .tl-outro { flex: 1; background: rgba(102,102,102,0.15); color: var(--muted); }
+
+  .transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 1rem;
+  }
+
+  .t-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  .t-btn.play {
+    width: 44px;
+    height: 44px;
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #000;
+  }
+
+  /* Features */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 6rem;
+    background: var(--border);
+  }
+
+  .feature {
+    background: var(--surface);
+    padding: 2rem;
+    transition: background 0.2s;
+  }
+
+  .feature:hover { background: #161616; }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+  }
+
+  .fi-cyan { background: rgba(0,229,204,0.1); }
+  .fi-purple { background: rgba(124,58,237,0.1); }
+  .fi-amber { background: rgba(245,158,11,0.1); }
+  .fi-red { background: rgba(239,68,68,0.1); }
+
+  .feature h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .feature p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* Coming soon */
+  .coming-soon {
+    text-align: center;
+    padding: 5rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 4rem;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .coming-soon::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), transparent);
+  }
+
+  .coming-soon h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .coming-soon p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto 2rem;
+    font-weight: 400;
+  }
+
+  .email-form {
+    display: flex;
+    gap: 8px;
+    max-width: 400px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 200px;
+    background: #0a0a0a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input:focus { border-color: var(--cyan); }
+  .email-input::placeholder { color: var(--muted); }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-credit {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .footer-credit a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+
+  .footer-credit a:hover { text-decoration: underline; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero > * {
+    animation: fadeUp 0.6s ease forwards;
+    opacity: 0;
+  }
+
+  .hero > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero > *:nth-child(4) { animation-delay: 0.4s; }
+  .hero > *:nth-child(5) { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="6" width="2" height="4" rx="1" fill="#000"/>
+        <rect x="4" y="3" width="2" height="10" rx="1" fill="#000"/>
+        <rect x="7" y="1" width="2" height="14" rx="1" fill="#000"/>
+        <rect x="10" y="4" width="2" height="8" rx="1" fill="#000"/>
+        <rect x="13" y="6" width="2" height="4" rx="1" fill="#000"/>
+      </svg>
+    </div>
+    Sonic Guardian
+  </div>
+  <span class="badge">Coming Soon</span>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="tag">Worship Rehearsal Tool</div>
+    <h1>Lead with <span>precision</span></h1>
+    <p class="hero-sub">The click track tool built for worship leaders. Search songs, build your setlist, and run tight rehearsals — all from one screen.</p>
+    <div class="cta-row">
+      <a href="#notify" class="btn-primary">Get Early Access</a>
+      <a href="#features" class="btn-ghost">See Features</a>
+    </div>
+
+    <!-- Mock UI Preview -->
+    <div class="preview">
+      <div class="preview-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+      </div>
+      <div class="preview-content">
+        <div class="preview-card">
+          <div class="preview-label">Master Tempo</div>
+          <div class="preview-bpm">128 <span>BPM · 4/4</span></div>
+          <div class="preview-label" style="margin-top:0.75rem;">Key</div>
+          <div style="font-size:1.25rem; font-weight:700; color:#f0f0f0;">G Major</div>
+          <div class="preview-sections">
+            <span class="section-tag tag-intro">Intro</span>
+            <span class="section-tag tag-verse">Verse</span>
+            <span class="section-tag tag-chorus">Chorus</span>
+            <span class="section-tag tag-bridge">Bridge</span>
+            <span class="section-tag tag-outro">Outro</span>
+          </div>
+        </div>
+        <div class="preview-card">
+          <div class="preview-label">Structure</div>
+          <div class="preview-timeline">
+            <div class="tl-block tl-intro">Intro</div>
+            <div class="tl-block tl-verse">Verse</div>
+            <div class="tl-block tl-chorus">Chorus</div>
+            <div class="tl-block tl-bridge">Bridge</div>
+            <div class="tl-block tl-outro">Out</div>
+          </div>
+          <div class="preview-label" style="margin-top:1rem;">Transport</div>
+          <div class="transport">
+            <div class="t-btn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                <path d="M2 2h1.5v8H2V2zm1.5 4L10 10V2L3.5 6z"/>
+              </svg>
+            </div>
+            <div class="t-btn play">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                <path d="M3 2l9 5-9 5V2z"/>
+              </svg>
+            </div>
+            <div class="t-btn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                <path d="M8.5 2H10v8H8.5V2zm0 4L2 10V2l6.5 4z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon fi-cyan">🎵</div>
+        <h3>Smart Song Search</h3>
+        <p>Search any song and get BPM, key, and time signature auto-populated instantly.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon fi-purple">🎛️</div>
+        <h3>Custom Structure</h3>
+        <p>Drag and drop sections — Intro, Verse, Chorus, Bridge, Outro — in any order you need.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon fi-amber">🎙️</div>
+        <h3>Voice Director</h3>
+        <p>Male or female voice calls out each section so the band always knows where they are.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon fi-red">🔴</div>
+        <h3>Live Mode</h3>
+        <p>Lock everything during service. No accidental taps, no disruptions. Just the beat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coming Soon / Notify -->
+  <section id="notify" class="coming-soon">
+    <h2>Launching soon</h2>
+    <p>Built for worship leaders who run tight rehearsals. Be the first to know when we go live.</p>
+    <div class="email-form">
+      <input type="email" class="email-input" placeholder="your@email.com" />
+      <a href="#" class="btn-primary">Notify Me</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-left">© 2026 Sonic Guardian. All rights reserved.</div>
+  <div class="footer-credit">Song data powered by <a href="https://getsongbpm.com" target="_blank">GetSongBPM</a></div>
+</footer>
+
+</body>
+</html>
